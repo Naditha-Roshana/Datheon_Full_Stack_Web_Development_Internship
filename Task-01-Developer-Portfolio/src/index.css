@@ -72,3 +72,12 @@
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 48px 48px;
 }
+
+/* Stop the page behind an open project modal from scrolling */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}

@@ -1,6 +1,7 @@
 import About from './components/About.jsx'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
+import Projects from './components/Projects.jsx'
 import Skills from './components/Skills.jsx'
 import { useActiveSection } from './hooks/useActiveSection.js'
 import { useTheme } from './hooks/useTheme.js'
@@ -26,9 +27,10 @@ function App() {
         <Hero />
         <About />
         <Skills />
+        <Projects />
 
-        {/* Temporary placeholders. Stages 5 and 6 replace these. */}
-        {NAV_LINKS.slice(3).map(({ id, label }) => (
+        {/* Temporary placeholder. Stage 6 replaces this. */}
+        {NAV_LINKS.slice(4).map(({ id, label }) => (
           <section
             key={id}
             id={id}
