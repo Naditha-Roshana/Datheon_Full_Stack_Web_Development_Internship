@@ -7,7 +7,7 @@ export const skillGroups = [
   {
     title: 'Backend & data',
     file: 'backend.php',
-    skills: ['PHP', 'MySQL'],
+    skills: ['Node.js','Java','PHP', 'MySQL'],
   },
   {
     title: 'Foundations & tools',
@@ -18,7 +18,7 @@ export const skillGroups = [
 
 export const learningSkills = [
   'Next.js',
-  'Node.js',
+  'Spring Boot',
   'TypeScript',
   'Python / Django',
   'Dart / Flutter',
