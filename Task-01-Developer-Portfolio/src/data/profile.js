@@ -11,6 +11,8 @@ export const profile = {
   internship: 'Datheon, Full Stack Web Development, Cohort 2026',
   stack: ['JavaScript', 'React.js', 'PHP', 'MySQL', 'Tailwind CSS'],
   github: 'https://github.com/Naditha-Roshana',
+  email: 'rush.dev.lk@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/naditha-roshana-465045447/',
   location: 'Sri Lanka',
   about: {
     paragraphs: [
