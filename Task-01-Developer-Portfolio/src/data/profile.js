@@ -1,3 +1,5 @@
+import universityLogo from '../assets/bcu-logo.png'
+
 // All your personal details live here. Edit this file to change the page text.
 export const profile = {
   name: 'Naditha Wijerathna',
@@ -5,8 +7,23 @@ export const profile = {
   title: 'Full Stack Development Intern',
   headline: ['I build', 'digital', 'experiences'],
   intro:
-    'I am completing the Datheon Full Stack Web Development Internship, building with React, Vite and Tailwind CSS.',
+    'Software Engineering undergraduate building practical, user-friendly web applications and growing as a full-stack developer.',
   internship: 'Datheon, Full Stack Web Development, Cohort 2026',
-  stack: ['JavaScript', 'React', 'Vite', 'Tailwind CSS'],
+  stack: ['JavaScript', 'React.js', 'PHP', 'MySQL', 'Tailwind CSS'],
   github: 'https://github.com/Naditha-Roshana',
+  location: 'Sri Lanka',
+  about: {
+    paragraphs: [
+      "I'm a Software Engineering undergraduate with a strong interest in web development and building practical software solutions.",
+      'I enjoy turning ideas into functional, user-friendly applications while continuously improving my programming and problem-solving skills.',
+      'My goal is to grow as a full-stack developer and eventually build my own software solutions company.',
+    ],
+    goal: 'Build my own software solutions company',
+  },
+  education: {
+    course: 'BSc in Software Engineering',
+    institute: 'Birmingham City University',
+    status: 'Undergraduate',
+    logo: universityLogo,
+  },
 }
