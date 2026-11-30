@@ -1,40 +1,40 @@
+import Header from './components/Header.jsx'
+import Hero from './components/Hero.jsx'
+import { useActiveSection } from './hooks/useActiveSection.js'
 import { useTheme } from './hooks/useTheme.js'
 
-// Temporary preview to test the design system. Stage 3 replaces this.
+const NAV_LINKS = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
+]
+const SECTION_IDS = NAV_LINKS.map((link) => link.id)
+
 function App() {
   const { theme, toggleTheme } = useTheme()
+  const activeId = useActiveSection(SECTION_IDS)
 
   return (
-    <main className="bg-grid flex min-h-screen items-center justify-center p-6">
-      <section className="w-full max-w-xl overflow-hidden rounded-xl border border-line bg-surface">
-        <div className="flex items-center gap-2 border-b border-line px-5 py-3">
-          <span className="size-3 rounded-full bg-red-500" />
-          <span className="size-3 rounded-full bg-yellow-400" />
-          <span className="size-3 rounded-full bg-green-500" />
-          <span className="ml-3 font-mono text-xs text-muted">theme-check.jsx</span>
-        </div>
+    <>
+      <Header links={NAV_LINKS} activeId={activeId} theme={theme} onToggleTheme={toggleTheme} />
 
-        <div className="space-y-5 p-6 sm:p-8">
-          <h1 className="font-display text-6xl leading-[0.9] font-extrabold uppercase italic sm:text-7xl">
-            Design
-            <span className="block text-accent">system ready</span>
-          </h1>
-          <p className="text-muted">
-            Tailwind, theme colours and fonts are connected.
-          </p>
-          <p className="font-mono text-sm">
-            current theme: <span className="text-accent">{theme}</span>
-          </p>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="cursor-pointer rounded-lg bg-accent px-5 py-3 font-semibold text-on-accent transition hover:opacity-90"
+      <main>
+        <Hero />
+
+        {/* Temporary placeholders. Stages 4 to 6 replace these. */}
+        {NAV_LINKS.slice(1).map(({ id, label }) => (
+          <section
+            key={id}
+            id={id}
+            className="flex min-h-svh items-center justify-center border-t border-line px-5"
           >
-            Switch to {theme === 'dark' ? 'light' : 'dark'} theme
-          </button>
-        </div>
-      </section>
-    </main>
+            <h2 className="font-display text-5xl font-extrabold uppercase italic">{label}</h2>
+          </section>
+        ))}
+      </main>
+    </>
   )
 }
 
