@@ -12,6 +12,7 @@ export const profile = {
   stack: ['JavaScript', 'React.js', 'PHP', 'MySQL', 'Tailwind CSS'],
   github: 'https://github.com/Naditha-Roshana',
   email: 'rush.dev.lk@gmail.com',
+  whatsapp: '94711096492',
   linkedin: 'https://www.linkedin.com/in/naditha-roshana-465045447/',
   location: 'Sri Lanka',
   about: {
