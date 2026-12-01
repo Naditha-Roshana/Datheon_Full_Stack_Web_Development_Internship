@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { moreProjectsUrl, projects } from '../data/projects.js'
 import { ArrowIcon } from './Icons.jsx'
 import ProjectModal from './ProjectModal.jsx'
+import Reveal from './Reveal.jsx'
 import SectionHeading from './SectionHeading.jsx'
 import WindowCard from './WindowCard.jsx'
 
@@ -10,12 +11,22 @@ function Projects() {
 
   return (
     <section id="projects" className="border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
-        <SectionHeading label="Projects" title="Selected" accent="work" />
+      <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20 lg:py-28">
+        <SectionHeading
+          label="Projects"
+          title="Selected"
+          accent="work"
+          intro="Open any card to see its details."
+        />
 
-        <ul className="mt-10 grid gap-5 md:grid-cols-2">
+        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
           {projects.map((project, index) => (
-            <li key={project.id} className="relative *:transition hover:*:border-accent">
+            <Reveal
+              as="li"
+              key={project.id}
+              delay={(index % 2) * 150}
+              className="lift relative"
+            >
               <WindowCard file={project.id}>
                 <div className="p-5 sm:p-6">
                   <p className="font-mono text-xs text-accent">
@@ -48,7 +59,7 @@ function Projects() {
                   </button>
                 </div>
               </WindowCard>
-            </li>
+            </Reveal>
           ))}
         </ul>
 
@@ -56,7 +67,7 @@ function Projects() {
           href={moreProjectsUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-8 flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-6 py-3 font-semibold transition hover:border-accent hover:text-accent"
+          className="mt-8 flex items-center justify-center gap-2 sm:w-fit rounded-lg border border-line bg-surface px-6 py-3 font-semibold transition hover:border-accent hover:text-accent"
         >
           More projects on my website <ArrowIcon />
         </a>

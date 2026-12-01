@@ -1,16 +1,62 @@
-# React + Vite
+# Naditha Roshana | Developer Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Task 01 of the Datheon Full Stack Web Development Internship, Cohort 2026.
 
-Currently, two official plugins are available:
+**Live site:** https://datheon-full-stack-web-development-delta.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Header and hero, about me, resume credentials, skills, projects and contact
+- Dark and light themes, saved in the browser
+- A URL for each section, such as `/skills`, with smooth scrolling
+- Opening loader, section intros, scroll reveals and card hover effects
+- Reduced motion setting is respected
+- Mobile-first responsive layout with a hamburger menu
+- Interactive project detail modals
+- Contact form with validation that opens WhatsApp with the message filled in
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the ESLint configuration
+React, Vite, Tailwind CSS and JavaScript (ES6+)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run locally
+
+Requires Node.js 22.12 or newer. From this folder:
+
+```bash
+npm install
+npm run dev
+```
+
+| Command           | Purpose                       |
+| ----------------- | ----------------------------- |
+| `npm run dev`     | Start the development server  |
+| `npm run lint`    | Check the code                |
+| `npm run build`   | Create the production build   |
+| `npm run preview` | Preview the production build  |
+
+## Project structure
+
+```text
+src/
+  assets/       Images
+  components/   Page sections and UI parts
+  data/         Profile, skills and project content
+  hooks/        Theme, navigation and scroll behaviour
+```
+
+## Deployment
+
+Hosted on Vercel with the root directory set to `Task-01-Developer-Portfolio`.
+`vercel.json` lets section URLs open directly.
+
+## Contact form
+
+There is no backend. The visitor sends the prepared message from WhatsApp.
+
+## Author
+
+Naditha Roshana
+
+- [GitHub](https://github.com/Naditha-Roshana)
+- [LinkedIn](https://www.linkedin.com/in/naditha-roshana-465045447/)
