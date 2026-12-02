@@ -8,7 +8,7 @@
       name="description"
       content="A task manager with categories, due dates, filters and search. Tasks are saved in your browser."
     />
-    <title>Task Manager | Naditha Roshana</title>
+    <title>Task Manager | Naditha Wijerathna</title>
   </head>
   <body>
     <div class="shell">
@@ -16,7 +16,7 @@
         <p class="eyebrow">&lt;/&gt; Datheon Internship / Task 02</p>
         <h1>Task <span>Manager</span></h1>
         <p class="lead">Plan your work, track what is done. Your tasks stay saved in this browser.</p>
-        <p id="summary" class="summary" aria-live="polite">2 active / 1 completed</p>
+        <p id="summary" class="summary" aria-live="polite">0 active / 0 completed</p>
       </header>
 
       <main>
@@ -30,6 +30,7 @@
               maxlength="120"
               placeholder="What needs to be done?"
               autocomplete="off"
+              aria-describedby="form-error"
             />
           </div>
 
@@ -74,89 +75,9 @@
             </div>
           </div>
 
-          <ul id="task-list" class="tasks">
-            <!-- DESIGN PREVIEW: these three sample tasks are deleted in Stage 3. -->
-            <li class="task" data-category="work">
-              <label class="check">
-                <input type="checkbox" />
-                <span class="box" aria-hidden="true"></span>
-                <span class="sr-only">Mark as completed</span>
-              </label>
-              <div class="task-body">
-                <p class="task-title">Sample task: plan the week</p>
-                <p class="task-meta">
-                  <span class="tag">Work</span>
-                  <time datetime="2026-12-10">Due 10 Dec 2026</time>
-                </p>
-              </div>
-              <div class="actions">
-                <button type="button" class="icon-btn" aria-label="Edit task">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
-                  </svg>
-                </button>
-                <button type="button" class="icon-btn danger" aria-label="Delete task">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
-                  </svg>
-                </button>
-              </div>
-            </li>
+          <ul id="task-list" class="tasks"></ul>
 
-            <li class="task" data-category="study">
-              <label class="check">
-                <input type="checkbox" />
-                <span class="box" aria-hidden="true"></span>
-                <span class="sr-only">Mark as completed</span>
-              </label>
-              <div class="task-body">
-                <p class="task-title">Sample task: read the MDN localStorage documentation</p>
-                <p class="task-meta">
-                  <span class="tag">Study</span>
-                </p>
-              </div>
-              <div class="actions">
-                <button type="button" class="icon-btn" aria-label="Edit task">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
-                  </svg>
-                </button>
-                <button type="button" class="icon-btn danger" aria-label="Delete task">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
-                  </svg>
-                </button>
-              </div>
-            </li>
-
-            <li class="task" data-category="personal">
-              <label class="check">
-                <input type="checkbox" checked />
-                <span class="box" aria-hidden="true"></span>
-                <span class="sr-only">Mark as completed</span>
-              </label>
-              <div class="task-body">
-                <p class="task-title">Sample task: a completed example</p>
-                <p class="task-meta">
-                  <span class="tag">Personal</span>
-                </p>
-              </div>
-              <div class="actions">
-                <button type="button" class="icon-btn" aria-label="Edit task">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
-                  </svg>
-                </button>
-                <button type="button" class="icon-btn danger" aria-label="Delete task">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6" />
-                  </svg>
-                </button>
-              </div>
-            </li>
-          </ul>
-
-          <p id="empty-state" class="empty" hidden>No tasks to show.</p>
+          <p id="empty-state" class="empty" hidden>No tasks yet. Add your first task above.</p>
         </section>
       </main>
 
