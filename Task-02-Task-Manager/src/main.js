@@ -5,6 +5,8 @@ import { STORAGE_KEY, loadFromLocalStorage, saveToLocalStorage } from './storage
 // ---------- State ----------
 let tasks = loadFromLocalStorage()
 let editingId = null // id of the task being edited, if any
+let filter = 'all' // all, active or completed
+let query = '' // text typed in the search box
 
 // ---------- Page elements ----------
 const form = document.querySelector('#task-form')
@@ -15,6 +17,9 @@ const formError = document.querySelector('#form-error')
 const list = document.querySelector('#task-list')
 const emptyState = document.querySelector('#empty-state')
 const summary = document.querySelector('#summary')
+const filterButtons = document.querySelectorAll('[data-filter]')
+const searchInput = document.querySelector('#search')
+const results = document.querySelector('#results')
 
 const ICON_PATHS = {
   edit: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
@@ -67,6 +72,29 @@ function save() {
 
 function findTaskElement(id) {
   return list.querySelector(`[data-id="${CSS.escape(id)}"]`)
+}
+
+// Puts focus on the task now at this position (or the one before it).
+function focusNear(index, selector) {
+  const items = list.querySelectorAll('.task')
+  const next = items[index] ?? items[index - 1]
+  const target = next?.querySelector(selector) ?? titleInput
+  target.focus()
+}
+
+// The tasks that match the chosen filter and the search text.
+function getVisibleTasks() {
+  const search = query.trim().toLowerCase()
+
+  return tasks.filter((task) => {
+    if (filter === 'active' && task.completed) return false
+    if (filter === 'completed' && !task.completed) return false
+    if (!search) return true
+    return (
+      task.title.toLowerCase().includes(search) ||
+      CATEGORIES[task.category].toLowerCase().includes(search)
+    )
+  })
 }
 
 // ---------- Drawing the page ----------
@@ -171,10 +199,37 @@ function updateSummary() {
 }
 
 function render(newId = null) {
-  list.replaceChildren(...tasks.map((task) => createTaskElement(task, task.id === newId)))
-  emptyState.hidden = tasks.length > 0
+  const visible = getVisibleTasks()
+
+  list.replaceChildren(...visible.map((task) => createTaskElement(task, task.id === newId)))
+  emptyState.textContent =
+    tasks.length === 0 ? 'No tasks yet. Add your first task above.' : 'No tasks match your search or filter.'
+  emptyState.hidden = visible.length > 0
+  results.textContent = tasks.length === 0 ? '' : `Showing ${visible.length} of ${tasks.length} tasks`
   updateSummary()
 }
+
+// ---------- Filters and search ----------
+function setFilter(value) {
+  filter = value
+  for (const button of filterButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.filter === value))
+  }
+}
+
+for (const button of filterButtons) {
+  button.addEventListener('click', () => {
+    setFilter(button.dataset.filter)
+    editingId = null
+    render()
+  })
+}
+
+searchInput.addEventListener('input', () => {
+  query = searchInput.value
+  editingId = null
+  render()
+})
 
 // ---------- Adding ----------
 form.addEventListener('submit', (event) => {
@@ -188,6 +243,9 @@ form.addEventListener('submit', (event) => {
 
   clearError()
   editingId = null
+  setFilter('all')
+  query = ''
+  searchInput.value = ''
   const task = {
     id: createId(),
     title,
@@ -224,6 +282,18 @@ list.addEventListener('change', (event) => {
     item.classList.add('just-completed')
     setTimeout(() => item.classList.remove('just-completed'), 400)
   }
+
+  // In the Active or Completed view the task no longer belongs: remove it after the animation.
+  if (filter !== 'all') {
+    setTimeout(() => {
+      const current = findTaskElement(task.id)
+      if (!current || editingId !== null) return
+      const index = [...list.children].indexOf(current)
+      const hadFocus = current.contains(document.activeElement)
+      render()
+      if (hadFocus) focusNear(index, 'input[type="checkbox"]')
+    }, 400)
+  }
 })
 
 // ---------- Editing ----------
@@ -238,7 +308,9 @@ function startEdit(id) {
 function stopEdit(id) {
   editingId = null
   render()
-  findTaskElement(id)?.querySelector('.edit-btn')?.focus()
+  // If the edit hides the task from the search results, focus goes to the search box.
+  const button = findTaskElement(id)?.querySelector('.edit-btn')
+  ;(button ?? searchInput).focus()
 }
 
 function saveEdit(editForm) {
@@ -287,19 +359,14 @@ function deleteTask(item) {
   if (item.classList.contains('is-leaving')) return
 
   const id = item.dataset.id
-  const index = tasks.findIndex((task) => task.id === id)
-  if (index === -1) return
+  const index = [...list.children].indexOf(item)
+  if (!tasks.some((task) => task.id === id)) return
 
   const remove = () => {
     tasks = tasks.filter((task) => task.id !== id)
     save()
     render()
-
-    // Move focus to the next task, the previous one, or the form.
-    const items = list.querySelectorAll('.task')
-    const next = items[index] ?? items[index - 1]
-    const target = next?.querySelector('.delete-btn') ?? titleInput
-    target.focus()
+    focusNear(index, '.delete-btn') // the next task, the previous one, or the form
   }
 
   if (prefersReducedMotion()) {
