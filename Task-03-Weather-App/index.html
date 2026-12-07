@@ -4,10 +4,208 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>task-03-weather-app</title>
+    <meta
+      name="description"
+      content="Search any city for live weather: temperature, conditions, humidity, wind, pressure and a 5-day forecast."
+    />
+    <title>Weather Telemetry | Naditha Wijerathna</title>
   </head>
-  <body>
-    <div id="app"></div>
+  <body data-sky="sunny">
+    <!-- Weather icons. Each one is shown with <svg class="icon"><use href="#i-name" /></svg> -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-sun" viewBox="0 0 64 64">
+        <g style="stroke: var(--accent)">
+          <circle cx="32" cy="32" r="11" />
+          <path d="M32 7v7M32 50v7M7 32h7M50 32h7M14.3 14.3l5 5M44.7 44.7l5 5M14.3 49.7l5-5M44.7 19.3l5-5" />
+        </g>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 64 64">
+        <path style="stroke: var(--accent)" d="M50 38A20 20 0 0 1 26 14a20 20 0 1 0 24 24z" />
+      </symbol>
+      <symbol id="i-cloud" viewBox="0 0 64 64">
+        <path d="M19 47h27a11 11 0 0 0 1.6-21.9A15 15 0 0 0 18.8 29 9.4 9.4 0 0 0 19 47z" />
+      </symbol>
+      <symbol id="i-cloud-sun" viewBox="0 0 64 64">
+        <g style="stroke: var(--accent)">
+          <circle cx="23" cy="22" r="8" />
+          <path d="M23 6v4M7 22h4M11.7 10.7l2.8 2.8M34.3 10.7l-2.8 2.8" />
+        </g>
+        <path d="M23 54h24a10 10 0 0 0 1.5-19.9A13.5 13.5 0 0 0 22.8 37 8.5 8.5 0 0 0 23 54z" />
+      </symbol>
+      <symbol id="i-rain" viewBox="0 0 64 64">
+        <path d="M19 40h27a11 11 0 0 0 1.6-21.9A15 15 0 0 0 18.8 22 9.4 9.4 0 0 0 19 40z" />
+        <path style="stroke: var(--accent)" d="M22 47l-3 8M33 47l-3 8M44 47l-3 8" />
+      </symbol>
+      <symbol id="i-storm" viewBox="0 0 64 64">
+        <path d="M19 40h27a11 11 0 0 0 1.6-21.9A15 15 0 0 0 18.8 22 9.4 9.4 0 0 0 19 40z" />
+        <path style="stroke: var(--accent)" d="M34 41l-7 10h9l-6 11" />
+      </symbol>
+      <symbol id="i-snow" viewBox="0 0 64 64">
+        <path d="M19 40h27a11 11 0 0 0 1.6-21.9A15 15 0 0 0 18.8 22 9.4 9.4 0 0 0 19 40z" />
+        <path style="stroke: var(--accent)" d="M22 47v10M17.7 49.5l8.6 5M17.7 54.5l8.6-5M42 47v10M37.7 49.5l8.6 5M37.7 54.5l8.6-5" />
+      </symbol>
+      <symbol id="i-mist" viewBox="0 0 64 64">
+        <path d="M12 22h40M18 32h34M12 42h40M20 52h26" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 64 64">
+        <path d="M32 9L58 54H6z" />
+        <path style="stroke: var(--accent)" d="M32 26v14M32 47v1" />
+      </symbol>
+    </svg>
+
+    <div class="shell">
+      <header class="rise">
+        <p class="eyebrow">&lt;/&gt; Datheon Internship / Task 03</p>
+        <h1>Weather <span>Telemetry</span></h1>
+        <p class="lead">Search any city for live conditions and a 5-day forecast.</p>
+      </header>
+
+      <main>
+        <form id="search-form" class="panel search rise" style="--delay: 100ms" role="search" novalidate>
+          <div class="field">
+            <label for="city">City</label>
+            <input
+              id="city"
+              name="city"
+              type="search"
+              maxlength="80"
+              placeholder="Search any city, e.g. Colombo"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-describedby="search-error"
+            />
+          </div>
+          <button type="submit" class="btn">Search</button>
+          <p id="search-error" class="error" role="alert"></p>
+        </form>
+
+        <div id="output" class="output" aria-live="polite">
+          <!-- Before the first search -->
+          <section id="state-idle" class="panel notice" hidden>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="#i-cloud-sun" /></svg>
+            <h2>Ready to scan</h2>
+            <p>Type a city name above to read its live weather.</p>
+          </section>
+
+          <!-- While the request is running -->
+          <section id="state-loading" class="panel notice" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <h2>Contacting weather station</h2>
+            <p>Fetching live data...</p>
+          </section>
+
+          <!-- When something goes wrong -->
+          <section id="state-error" class="panel notice" hidden>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="#i-alert" /></svg>
+            <h2 id="error-title">City not found</h2>
+            <p id="error-text">Check the spelling and try again.</p>
+          </section>
+
+          <!-- The result. DESIGN PREVIEW: the sample values below are replaced by real data in Stage 4 and 5. -->
+          <section id="weather" aria-labelledby="place">
+            <article class="panel current rise" style="--delay: 150ms">
+              <div class="current-head">
+                <h2 id="place" class="place">Sample City, XX</h2>
+                <p class="meta">Local time <time>14:05</time></p>
+              </div>
+
+              <div class="current-main">
+                <svg class="icon icon-xl" aria-hidden="true"><use id="current-icon" href="#i-sun" /></svg>
+                <p class="temp"><span class="temp-value">28</span><span class="temp-unit">°C</span></p>
+                <div class="condition-block">
+                  <p class="condition">Clear sky</p>
+                  <p class="meta">Sample data</p>
+                </div>
+              </div>
+            </article>
+
+            <ul class="metrics rise" style="--delay: 250ms">
+              <li class="metric">
+                <p class="metric-label">Humidity</p>
+                <p class="metric-value">65<span>%</span></p>
+              </li>
+              <li class="metric">
+                <p class="metric-label">Wind speed</p>
+                <p class="metric-value">3.4<span>m/s</span></p>
+              </li>
+              <li class="metric">
+                <p class="metric-label">Pressure</p>
+                <p class="metric-value">1012<span>hPa</span></p>
+              </li>
+              <li class="metric">
+                <p class="metric-label">Feels like</p>
+                <p class="metric-value">30<span>°C</span></p>
+              </li>
+            </ul>
+
+            <section class="rise" style="--delay: 350ms" aria-labelledby="forecast-title">
+              <h3 id="forecast-title" class="section-title">&lt;/&gt; 5-day forecast</h3>
+              <ul class="forecast">
+                <li class="day">
+                  <p class="day-name">Mon</p>
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-sun" /></svg>
+                  <p class="day-condition">Clear sky</p>
+                  <p class="day-temps"><span class="hi">29°</span> <span class="lo">24°</span></p>
+                </li>
+                <li class="day">
+                  <p class="day-name">Tue</p>
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud-sun" /></svg>
+                  <p class="day-condition">Few clouds</p>
+                  <p class="day-temps"><span class="hi">28°</span> <span class="lo">24°</span></p>
+                </li>
+                <li class="day">
+                  <p class="day-name">Wed</p>
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-rain" /></svg>
+                  <p class="day-condition">Light rain</p>
+                  <p class="day-temps"><span class="hi">27°</span> <span class="lo">23°</span></p>
+                </li>
+                <li class="day">
+                  <p class="day-name">Thu</p>
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-storm" /></svg>
+                  <p class="day-condition">Thunderstorm</p>
+                  <p class="day-temps"><span class="hi">26°</span> <span class="lo">23°</span></p>
+                </li>
+                <li class="day">
+                  <p class="day-name">Fri</p>
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud" /></svg>
+                  <p class="day-condition">Overcast clouds</p>
+                  <p class="day-temps"><span class="hi">28°</span> <span class="lo">24°</span></p>
+                </li>
+              </ul>
+            </section>
+          </section>
+        </div>
+
+        <!-- DESIGN PREVIEW: temporary buttons to look at every state. Deleted in Stage 3. -->
+        <aside class="preview" aria-label="Design preview controls">
+          <p class="preview-title">Design preview (removed in Stage 3)</p>
+          <div class="preview-row">
+            <button type="button" class="chip" data-show="state-idle">Idle</button>
+            <button type="button" class="chip" data-show="state-loading">Loading</button>
+            <button type="button" class="chip" data-show="state-error">Error</button>
+            <button type="button" class="chip" data-show="weather">Result</button>
+          </div>
+          <div class="preview-row">
+            <button type="button" class="chip" data-sky="sunny">Sunny</button>
+            <button type="button" class="chip" data-sky="night">Night</button>
+            <button type="button" class="chip" data-sky="cloudy">Cloudy</button>
+            <button type="button" class="chip" data-sky="rain">Rain</button>
+            <button type="button" class="chip" data-sky="storm">Storm</button>
+            <button type="button" class="chip" data-sky="snow">Snow</button>
+            <button type="button" class="chip" data-sky="mist">Mist</button>
+            <button type="button" class="chip" data-sky="idle">Default</button>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        <p>
+          Task 03 / Datheon Full Stack Web Development Internship, Cohort 2026<br />
+          Weather data by <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">OpenWeather</a>
+        </p>
+      </footer>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
