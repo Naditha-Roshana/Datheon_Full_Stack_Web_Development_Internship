@@ -66,14 +66,16 @@
             <label for="city">City</label>
             <input
               id="city"
-              name="city"
-              type="search"
-              maxlength="80"
-              placeholder="Search any city, e.g. Colombo"
               autocomplete="off"
               enterkeyhint="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="suggestions"
               aria-describedby="search-error"
             />
+            <!-- City suggestions appear here while typing -->
+            <ul id="suggestions" class="suggestions" role="listbox" aria-label="City suggestions" hidden></ul>
           </div>
           <button type="submit" class="btn">Search</button>
           <p id="search-error" class="error" role="alert"></p>
@@ -117,6 +119,7 @@
         <p>
           Task 03 / Datheon Full Stack Web Development Internship, Cohort 2026<br />
           Weather data by <a href="https://openweathermap.org/" target="_blank" rel="noreferrer">OpenWeather</a>
+          / City search by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
         </p>
       </footer>
     </div>

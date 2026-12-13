@@ -240,11 +240,14 @@ h1 span {
 
 /* ---------- Search ---------- */
 .search {
+  position: relative;
+  z-index: 10; /* keeps the suggestion list above the panels below */
   display: grid;
   gap: 1rem;
 }
 
 .field {
+  position: relative;
   display: grid;
   gap: 0.375rem;
 }
@@ -288,6 +291,44 @@ input[aria-invalid='true'] {
   transition:
     opacity 0.2s ease,
     scale 0.2s ease;
+}
+
+/* ---------- City suggestions ---------- */
+.suggestions {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 20;
+  margin: 0.375rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--sky-a) 94%, black);
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.5);
+}
+
+.suggestions li {
+  display: grid;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.suggestions li:hover,
+.suggestions li[aria-selected='true'] {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.s-name {
+  font-weight: 600;
+}
+
+.s-detail {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .btn:hover {
