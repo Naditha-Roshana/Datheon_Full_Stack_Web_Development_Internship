@@ -8,9 +8,9 @@
       name="description"
       content="Search any city for live weather: temperature, conditions, humidity, wind, pressure and a 5-day forecast."
     />
-    <title>Weather Telemetry | Naditha Wijerathna</title>
+    <title>Weather Telemetry | Naditha Roshana</title>
   </head>
-  <body data-sky="sunny">
+  <body data-sky="idle">
     <!-- Weather icons. Each one is shown with <svg class="icon"><use href="#i-name" /></svg> -->
     <svg class="sprite" aria-hidden="true" focusable="false">
       <symbol id="i-sun" viewBox="0 0 64 64">
@@ -79,9 +79,12 @@
           <p id="search-error" class="error" role="alert"></p>
         </form>
 
-        <div id="output" class="output" aria-live="polite">
+        <!-- Read aloud by screen readers when the search starts, finishes or fails -->
+        <p id="status" class="sr-only" role="status"></p>
+
+        <div id="output" class="output" aria-busy="false">
           <!-- Before the first search -->
-          <section id="state-idle" class="panel notice" hidden>
+          <section id="state-idle" class="panel notice">
             <svg class="icon icon-lg" aria-hidden="true"><use href="#i-cloud-sun" /></svg>
             <h2>Ready to scan</h2>
             <p>Type a city name above to read its live weather.</p>
@@ -101,101 +104,13 @@
             <p id="error-text">Check the spelling and try again.</p>
           </section>
 
-          <!-- The result. DESIGN PREVIEW: the sample values below are replaced by real data in Stage 4 and 5. -->
-          <section id="weather" aria-labelledby="place">
-            <article class="panel current rise" style="--delay: 150ms">
-              <div class="current-head">
-                <h2 id="place" class="place">Sample City, XX</h2>
-                <p class="meta">Local time <time>14:05</time></p>
-              </div>
-
-              <div class="current-main">
-                <svg class="icon icon-xl" aria-hidden="true"><use id="current-icon" href="#i-sun" /></svg>
-                <p class="temp"><span class="temp-value">28</span><span class="temp-unit">°C</span></p>
-                <div class="condition-block">
-                  <p class="condition">Clear sky</p>
-                  <p class="meta">Sample data</p>
-                </div>
-              </div>
-            </article>
-
-            <ul class="metrics rise" style="--delay: 250ms">
-              <li class="metric">
-                <p class="metric-label">Humidity</p>
-                <p class="metric-value">65<span>%</span></p>
-              </li>
-              <li class="metric">
-                <p class="metric-label">Wind speed</p>
-                <p class="metric-value">3.4<span>m/s</span></p>
-              </li>
-              <li class="metric">
-                <p class="metric-label">Pressure</p>
-                <p class="metric-value">1012<span>hPa</span></p>
-              </li>
-              <li class="metric">
-                <p class="metric-label">Feels like</p>
-                <p class="metric-value">30<span>°C</span></p>
-              </li>
-            </ul>
-
-            <section class="rise" style="--delay: 350ms" aria-labelledby="forecast-title">
-              <h3 id="forecast-title" class="section-title">&lt;/&gt; 5-day forecast</h3>
-              <ul class="forecast">
-                <li class="day">
-                  <p class="day-name">Mon</p>
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-sun" /></svg>
-                  <p class="day-condition">Clear sky</p>
-                  <p class="day-temps"><span class="hi">29°</span> <span class="lo">24°</span></p>
-                </li>
-                <li class="day">
-                  <p class="day-name">Tue</p>
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud-sun" /></svg>
-                  <p class="day-condition">Few clouds</p>
-                  <p class="day-temps"><span class="hi">28°</span> <span class="lo">24°</span></p>
-                </li>
-                <li class="day">
-                  <p class="day-name">Wed</p>
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-rain" /></svg>
-                  <p class="day-condition">Light rain</p>
-                  <p class="day-temps"><span class="hi">27°</span> <span class="lo">23°</span></p>
-                </li>
-                <li class="day">
-                  <p class="day-name">Thu</p>
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-storm" /></svg>
-                  <p class="day-condition">Thunderstorm</p>
-                  <p class="day-temps"><span class="hi">26°</span> <span class="lo">23°</span></p>
-                </li>
-                <li class="day">
-                  <p class="day-name">Fri</p>
-                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud" /></svg>
-                  <p class="day-condition">Overcast clouds</p>
-                  <p class="day-temps"><span class="hi">28°</span> <span class="lo">24°</span></p>
-                </li>
-              </ul>
-            </section>
+          <!-- TEMPORARY (Stage 3): confirms the data arrived. Replaced by the real weather card in Stage 4. -->
+          <section id="state-result" class="panel notice" hidden>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="#i-sun" /></svg>
+            <h2 id="result-title">City</h2>
+            <p id="result-text">Data received.</p>
           </section>
         </div>
-
-        <!-- DESIGN PREVIEW: temporary buttons to look at every state. Deleted in Stage 3. -->
-        <aside class="preview" aria-label="Design preview controls">
-          <p class="preview-title">Design preview (removed in Stage 3)</p>
-          <div class="preview-row">
-            <button type="button" class="chip" data-show="state-idle">Idle</button>
-            <button type="button" class="chip" data-show="state-loading">Loading</button>
-            <button type="button" class="chip" data-show="state-error">Error</button>
-            <button type="button" class="chip" data-show="weather">Result</button>
-          </div>
-          <div class="preview-row">
-            <button type="button" class="chip" data-sky="sunny">Sunny</button>
-            <button type="button" class="chip" data-sky="night">Night</button>
-            <button type="button" class="chip" data-sky="cloudy">Cloudy</button>
-            <button type="button" class="chip" data-sky="rain">Rain</button>
-            <button type="button" class="chip" data-sky="storm">Storm</button>
-            <button type="button" class="chip" data-sky="snow">Snow</button>
-            <button type="button" class="chip" data-sky="mist">Mist</button>
-            <button type="button" class="chip" data-sky="idle">Default</button>
-          </div>
-        </aside>
       </main>
 
       <footer>
