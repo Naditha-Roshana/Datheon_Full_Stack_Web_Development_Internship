@@ -1,5 +1,7 @@
 import './style.css'
 import { WeatherError, searchWeather, suggestCities } from './api.js'
+import { renderCard, setSky } from './card.js'
+import { placeDetail, placeName } from './weather.js'
 
 // ---------- Page elements ----------
 const form = document.querySelector('#search-form')
@@ -11,8 +13,6 @@ const status = document.querySelector('#status')
 const output = document.querySelector('#output')
 const errorTitle = document.querySelector('#error-title')
 const errorText = document.querySelector('#error-text')
-const resultTitle = document.querySelector('#result-title')
-const resultText = document.querySelector('#result-text')
 
 const panels = ['state-idle', 'state-loading', 'state-error', 'state-result'].map((id) =>
   document.getElementById(id),
@@ -84,21 +84,13 @@ function showError(error) {
   errorTitle.textContent = title
   errorText.textContent = text
   status.textContent = `${title}. ${text}`
+  setSky('idle') // a failed search should not keep the old city's sky
   showPanel('state-error')
 }
 
-// "Colombo, LK" (the country code is blank for a few places, so leave empty parts out)
-function placeName(place) {
-  return [place.name, place.country].filter(Boolean).join(', ')
-}
-
-// TEMPORARY: proves the data arrived. The next stage replaces this with the real weather card.
-function showResult({ place, current, forecast }) {
-  const name = placeName(place)
-  const summary = `${Math.round(current.main.temp)}°C, ${current.weather[0].description}`
-
-  resultTitle.textContent = name
-  resultText.textContent = `Right now: ${summary}. Forecast entries received: ${forecast.list.length}.`
+// Fills the weather card, changes the sky and tells screen readers what changed.
+function showResult(result) {
+  const { name, summary } = renderCard(result)
   status.textContent = `Showing weather for ${name}. ${summary}.`
   showPanel('state-result')
 }
@@ -112,12 +104,6 @@ let activeIndex = -1 // the highlighted suggestion, -1 means none
 let suggestTimer = 0
 let suggestRequest = null // lets us cancel the request that is still running
 const suggestionCache = new Map() // typed text -> places, so repeating a search costs nothing
-
-// "Western Province, Sri Lanka" (skips empty parts and repeats such as Singapore, Singapore)
-function placeDetail(place) {
-  const parts = [place.state, place.countryName]
-  return parts.filter((part, i) => part && part !== place.name && part !== parts[i - 1]).join(', ')
-}
 
 function closeSuggestions() {
   suggestions = []

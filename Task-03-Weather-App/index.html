@@ -32,6 +32,10 @@
         </g>
         <path d="M23 54h24a10 10 0 0 0 1.5-19.9A13.5 13.5 0 0 0 22.8 37 8.5 8.5 0 0 0 23 54z" />
       </symbol>
+      <symbol id="i-cloud-moon" viewBox="0 0 64 64">
+        <path style="stroke: var(--accent)" d="M27 22A12 12 0 0 1 12.7 7.7a12 12 0 1 0 14.3 14.3z" />
+        <path d="M23 54h24a10 10 0 0 0 1.5-19.9A13.5 13.5 0 0 0 22.8 37 8.5 8.5 0 0 0 23 54z" />
+      </symbol>
       <symbol id="i-rain" viewBox="0 0 64 64">
         <path d="M19 40h27a11 11 0 0 0 1.6-21.9A15 15 0 0 0 18.8 22 9.4 9.4 0 0 0 19 40z" />
         <path style="stroke: var(--accent)" d="M22 47l-3 8M33 47l-3 8M44 47l-3 8" />
@@ -106,12 +110,42 @@
             <p id="error-text">Check the spelling and try again.</p>
           </section>
 
-          <!-- TEMPORARY (Stage 3): confirms the data arrived. Replaced by the real weather card in Stage 4. -->
-          <section id="state-result" class="panel notice" hidden>
-            <svg class="icon icon-lg" aria-hidden="true"><use href="#i-sun" /></svg>
-            <h2 id="result-title">City</h2>
-            <p id="result-text">Data received.</p>
-          </section>
+                    <!-- The weather for one city. The forecast is added here in a later stage. -->
+          <div id="state-result" hidden>
+            <section class="panel current" aria-labelledby="place-name">
+              <div class="current-head">
+                <h2 id="place-name" class="place">City</h2>
+                <p id="place-meta" class="meta"></p>
+              </div>
+
+              <div class="current-main">
+                <svg id="current-icon" class="icon icon-xl" aria-hidden="true"><use href="#i-cloud-sun" /></svg>
+                <p class="temp"><span id="temp-value" class="temp-value">--</span><span class="temp-unit">°C</span></p>
+                <div class="condition-block">
+                  <p id="condition" class="condition"></p>
+                </div>
+              </div>
+            </section>
+
+            <ul class="metrics" aria-label="Current conditions">
+              <li class="metric">
+                <p class="metric-label">Humidity</p>
+                <p id="m-humidity" class="metric-value"></p>
+              </li>
+              <li class="metric">
+                <p class="metric-label">Wind speed</p>
+                <p id="m-wind" class="metric-value"></p>
+              </li>
+              <li class="metric">
+                <p class="metric-label">Pressure</p>
+                <p id="m-pressure" class="metric-value"></p>
+              </li>
+              <li class="metric">
+                <p class="metric-label">Feels like</p>
+                <p id="m-feels" class="metric-value"></p>
+              </li>
+            </ul>
+          </div>
         </div>
       </main>
 
