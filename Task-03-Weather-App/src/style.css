@@ -409,6 +409,303 @@ input[aria-invalid='true'] {
   }
 }
 
+/* ---------- Weather scenes ---------- */
+/* The card clips the scene, and everything else in the card sits above it. */
+.current {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.current > :not(.scene) {
+  position: relative;
+  z-index: 1;
+}
+
+.scene,
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Only transform and opacity are animated, so the browser never has to re-layout the page. */
+
+/* Sun: a warm glow and slowly turning rays in the top-right corner */
+.sun-glow,
+.sun-rays,
+.moon-glow {
+  position: absolute;
+  top: -10rem;
+  right: -10rem;
+  width: 24rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.sun-glow {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 38%, transparent) 0,
+    color-mix(in srgb, var(--accent) 13%, transparent) 40%,
+    transparent 70%
+  );
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+.sun-rays {
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--accent) 24%, transparent) 0 4deg,
+    transparent 4deg 14deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 8%, transparent 66%);
+  animation: turn 90s linear infinite;
+}
+
+@keyframes glow {
+  from {
+    transform: scale(0.94);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Night: a soft moon glow, twinkling stars and now and then a shooting star */
+.moon-glow {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 30%, transparent) 0,
+    color-mix(in srgb, var(--accent) 10%, transparent) 40%,
+    transparent 70%
+  );
+  animation: glow 8s ease-in-out infinite alternate;
+}
+
+.star {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--r);
+  height: var(--r);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.2;
+  animation: twinkle var(--d) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.2);
+  }
+}
+
+.shooting {
+  position: absolute;
+  top: 14%;
+  left: 8%;
+  width: 6rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  animation: shoot 11s linear var(--delay) infinite;
+}
+
+@keyframes shoot {
+  0%,
+  92% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(28deg);
+  }
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(22rem, 11rem, 0) rotate(28deg);
+  }
+}
+
+/* Clouds: soft puffs drifting across. --wf is the cloud width as a fraction of the card. */
+.cloud {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: calc(var(--wf) * 100%);
+  height: 5.5rem;
+  opacity: var(--o);
+  filter: blur(7px);
+  background:
+    radial-gradient(closest-side at 28% 62%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(closest-side at 52% 42%, rgb(255 255 255 / 0.45), transparent),
+    radial-gradient(closest-side at 76% 64%, rgb(255 255 255 / 0.4), transparent);
+  animation: drift var(--d) linear var(--delay) infinite;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100% / var(--wf)), 0, 0);
+  }
+}
+
+/* Clouds are dimmer at night and darker in a storm */
+body[data-sky='night'] .cloud {
+  opacity: calc(var(--o) * 0.45);
+}
+
+.scene[data-effects~='rain'] .layer-clouds {
+  filter: brightness(0.6);
+}
+
+/* Rain and snow: each drop is a lane as tall as the card. Sliding the lane down moves the drop at its bottom. */
+.drop,
+.flake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  height: 100%;
+  animation: fall var(--d) linear var(--delay) infinite;
+}
+
+.drop {
+  width: 1.5px;
+}
+
+.drop::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--len);
+  border-radius: 2px;
+  opacity: var(--o);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent) 65%, white));
+}
+
+.flake {
+  width: var(--r);
+}
+
+.flake::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / var(--o));
+  animation: sway var(--sway) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes fall {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+
+/* Mist: wide soft bands sliding sideways. The pattern repeats every half of the band, so the loop has no jump. */
+.fog {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: 200%;
+  height: 30%;
+  filter: blur(12px);
+  background: repeating-linear-gradient(90deg, transparent 0, rgb(255 255 255 / 0.16) 25%, transparent 50%);
+  animation: slide var(--d) linear var(--delay) infinite;
+}
+
+@keyframes slide {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Lightning: two quick flashes every 8 seconds, so well under 3 flashes per second */
+.layer-lightning {
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+
+.flash,
+.bolt {
+  position: absolute;
+  opacity: 0;
+  animation: strike 8s linear var(--delay) infinite;
+}
+
+.flash {
+  inset: 0;
+  background: radial-gradient(ellipse 70% 50% at var(--x) 0, rgb(255 255 255 / 0.2), transparent);
+}
+
+.bolt {
+  top: -2%;
+  left: var(--x);
+  width: 3rem;
+  height: 65%;
+  background: linear-gradient(color-mix(in srgb, var(--accent) 80%, transparent), rgb(255 255 255 / 0.55));
+  /* The bolt is a thin zigzag line cut out with a mask, so it never covers much text */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M28 0 12 44l12 2L8 100' fill='none' stroke='%23000' stroke-width='2.5' stroke-linejoin='bevel' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100' preserveAspectRatio='none'%3E%3Cpath d='M28 0 12 44l12 2L8 100' fill='none' stroke='%23000' stroke-width='2.5' stroke-linejoin='bevel' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+@keyframes strike {
+  0%,
+  91%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.2;
+  }
+  94.5% {
+    opacity: 0.85;
+  }
+}
+
+/* Reduced motion: freeze every animation. Each piece was started at a random point, so you see a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene *::after {
+    animation-play-state: paused !important;
+  }
+}
+
 /* ---------- Current weather ---------- */
 .current-head {
   display: flex;

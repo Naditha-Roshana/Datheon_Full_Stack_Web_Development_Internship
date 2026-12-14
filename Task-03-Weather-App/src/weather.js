@@ -16,13 +16,49 @@ function conditionLook(id, night) {
   return { icon: 'cloud', sky: 'cloudy' } // 803, 804 and anything we do not know
 }
 
-// { icon: 'rain', sky: 'night', night: true, text: 'light rain' }
+// How heavy rain, snow and thunderstorms are, from 1 (light) to 3 (heavy), using OpenWeather's own codes.
+const HEAVY = new Set([202, 212, 221, 232, 502, 503, 504, 522, 531, 602, 622])
+const LIGHT = new Set([200, 210, 230, 300, 301, 310, 311, 321, 500, 520, 600, 612, 615, 620])
+
+function amountFor(id) {
+  if (HEAVY.has(id)) return 3
+  return LIGHT.has(id) ? 1 : 2
+}
+
+// The animated layers behind the weather card, back to front.
+// "amount" is how many clouds there are, or how heavy the rain or snow is.
+const layer = (type, amount = 1) => ({ type, amount })
+
+function sceneFor(id, night) {
+  if ((id >= 200 && id < 300) || id === 781) {
+    return [layer('clouds', 3), layer('rain', id === 781 ? 3 : amountFor(id)), layer('lightning')]
+  }
+  if (id >= 300 && id < 600) return [layer('clouds', 2), layer('rain', amountFor(id))]
+  if (id >= 600 && id < 700) return [layer('clouds', 2), layer('snow', amountFor(id))]
+  if (id >= 700 && id < 800) return [layer('mist')]
+
+  const sky = night ? layer('stars') : layer('sun')
+  if (id === 800) return [sky]
+  if (id === 801) return [sky, layer('clouds', 1)]
+  if (id === 802) return [sky, layer('clouds', 2)]
+  if (id === 803) return [layer('clouds', 3)]
+  if (id === 804) return [layer('clouds', 4)]
+  return [layer('clouds', 2)] // anything we do not know
+}
+
+// { icon: 'rain', sky: 'night', night: true, text: 'light rain', scene: [...] }
 // At night the sky is always "night", whatever the weather.
 export function describeCondition(current) {
   const { id, icon, description } = current.weather[0]
   const night = typeof icon === 'string' && icon.endsWith('n')
   const look = conditionLook(id, night)
-  return { icon: look.icon, sky: night ? 'night' : look.sky, night, text: description ?? '' }
+  return {
+    icon: look.icon,
+    sky: night ? 'night' : look.sky,
+    night,
+    text: description ?? '',
+    scene: sceneFor(id, night),
+  }
 }
 
 // The city's own clock, for example "Sun 13 Dec, 21:53".

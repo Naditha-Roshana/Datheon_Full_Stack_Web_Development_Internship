@@ -1,4 +1,5 @@
 import { describeCondition, localTime, placeDetail, placeName, readings } from './weather.js'
+import { renderScene } from './scene.js'
 
 const byId = (id) => document.getElementById(id)
 
@@ -43,5 +44,6 @@ export function renderCard({ place, current }) {
   setMetric('m-feels', values.feelsLike, '°C')
 
   setSky(look.sky)
+  renderScene(look.scene)
   return { name, summary: `${values.temp}°C, ${look.text}` }
 }
