@@ -875,6 +875,14 @@ body[data-sky='night'] .cloud {
   text-transform: capitalize;
 }
 
+.day-condition span {
+  display: block;
+  margin-top: 0.125rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: none;
+}
+
 .day-temps {
   font-family: var(--mono);
   white-space: nowrap;
