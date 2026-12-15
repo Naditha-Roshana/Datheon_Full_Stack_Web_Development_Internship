@@ -1,5 +1,5 @@
 import { renderScene } from './scene.js'
-import { describeCondition, localTime, placeDetail, placeName, readings, summarizeForecast } from './weather.js'
+import { UNITS, describeCondition, localTime, placeDetail, placeName, readings, summarizeForecast } from './weather.js'
 
 const byId = (id) => document.getElementById(id)
 
@@ -7,6 +7,7 @@ const placeTitle = byId('place-name')
 const placeMeta = byId('place-meta')
 const icon = byId('current-icon').querySelector('use')
 const tempValue = byId('temp-value')
+const tempUnit = byId('temp-unit')
 const condition = byId('condition')
 const forecastTitle = byId('forecast-title')
 const forecastList = byId('forecast')
@@ -77,26 +78,47 @@ function renderForecast(days) {
   forecastList.replaceChildren(...days.map(dayCard))
 }
 
+// What is on screen right now, so a change of units can redraw the numbers without asking OpenWeather again.
+let shown = null // { current, forecast, look }
+let units = 'metric'
+
+// Draws every number that depends on the units. Returns the short summary for screen readers.
+function renderNumbers() {
+  const { current, forecast, look } = shown
+  const values = readings(current, units)
+  const unit = UNITS[units]
+
+  tempValue.textContent = values.temp
+  tempUnit.textContent = unit.temp
+
+  setMetric('m-humidity', values.humidity, '%')
+  setMetric('m-wind', values.wind, `${unit.wind} ${values.windDirection}`.trim())
+  setMetric('m-pressure', values.pressure, 'hPa')
+  setMetric('m-feels', values.feelsLike, unit.temp)
+
+  renderForecast(summarizeForecast({ forecast, current, units }))
+  return `${values.temp}${unit.temp}, ${look.text}`
+}
+
+// Switches between 'metric' and 'imperial'. The sky and the animation are not touched.
+export function setUnits(next) {
+  units = next in UNITS ? next : 'metric'
+  if (shown) renderNumbers()
+}
+
 // Fills the weather card and changes the sky. Returns what a screen reader should hear.
 export function renderCard({ place, current, forecast }) {
   const look = describeCondition(current)
-  const values = readings(current)
   const name = placeName(place)
+  shown = { current, forecast, look }
 
   placeTitle.textContent = name
   placeMeta.textContent = [placeDetail(place), localTime(current.timezone)].filter(Boolean).join(' · ')
 
   icon.setAttribute('href', `#i-${look.icon}`)
-  tempValue.textContent = values.temp
   condition.textContent = look.text
-
-  setMetric('m-humidity', values.humidity, '%')
-  setMetric('m-wind', values.wind, `m/s ${values.windDirection}`.trim())
-  setMetric('m-pressure', values.pressure, 'hPa')
-  setMetric('m-feels', values.feelsLike, '°C')
 
   setSky(look.sky)
   renderScene(look.scene)
-  renderForecast(summarizeForecast({ forecast, current }))
-  return { name, summary: `${values.temp}°C, ${look.text}` }
+  return { name, summary: renderNumbers() }
 }

@@ -83,6 +83,19 @@
           </div>
           <button type="submit" class="btn">Search</button>
           <p id="search-error" class="error" role="alert"></p>
+          
+          <fieldset class="units">
+            <legend class="sr-only">Units</legend>
+            <span class="units-label" aria-hidden="true">Units</span>
+            <label class="unit">
+              <input type="radio" name="units" value="metric" checked />
+              <span>°C · m/s</span>
+            </label>
+            <label class="unit">
+              <input type="radio" name="units" value="imperial" />
+              <span>°F · mph</span>
+            </label>
+          </fieldset>
         </form>
 
         <!-- Read aloud by screen readers when the search starts, finishes or fails -->
@@ -123,7 +136,7 @@
 
               <div class="current-main">
                 <svg id="current-icon" class="icon icon-xl" aria-hidden="true"><use href="#i-cloud-sun" /></svg>
-                <p class="temp"><span id="temp-value" class="temp-value">--</span><span class="temp-unit">°C</span></p>
+                <p class="temp"><span id="temp-value" class="temp-value">--</span><span id="temp-unit" class="temp-unit">°C</span></p>
                 <div class="condition-block">
                   <p id="condition" class="condition"></p>
                 </div>

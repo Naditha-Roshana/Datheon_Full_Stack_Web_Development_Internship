@@ -88,16 +88,27 @@ export function windDirection(degrees) {
   return points[Math.round((((degrees % 360) + 360) % 360) / 45) % 8]
 }
 
+// ---------- Units ----------
+// OpenWeather is always asked for metric (°C, m/s). Imperial values are worked out here,
+// so switching units needs no new request.
+export const UNITS = {
+  metric: { name: 'Celsius', temp: '°C', wind: 'm/s' },
+  imperial: { name: 'Fahrenheit', temp: '°F', wind: 'mph' },
+}
+
+export const toTemp = (celsius, units) => (units === 'imperial' ? (celsius * 9) / 5 + 32 : celsius)
+const toWind = (metersPerSecond, units) => (units === 'imperial' ? metersPerSecond * 2.236936 : metersPerSecond)
+
 // The numbers shown on the card, as text. A missing value becomes a dash instead of "NaN".
-export function readings(current) {
+export function readings(current, units = 'metric') {
   const { main = {}, wind = {} } = current
   const whole = (value) => (Number.isFinite(value) ? String(Math.round(value)) : '–')
   return {
-    temp: whole(main.temp),
-    feelsLike: whole(main.feels_like),
+    temp: whole(toTemp(main.temp, units)),
+    feelsLike: whole(toTemp(main.feels_like, units)),
     humidity: whole(main.humidity),
     pressure: whole(main.pressure),
-    wind: Number.isFinite(wind.speed) ? wind.speed.toFixed(1) : '–',
+    wind: Number.isFinite(wind.speed) ? toWind(wind.speed, units).toFixed(1) : '–',
     windDirection: windDirection(wind.deg),
   }
 }
@@ -127,7 +138,6 @@ export function placeDetail(place) {
   return parts.filter((part, i) => part && part !== place.name && part !== parts[i - 1]).join(', ')
 }
 
-
 // ---------- 5-day forecast ----------
 // OpenWeather sends one forecast every 3 hours (40 in total). We group them by the city's own calendar day.
 const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' })
@@ -145,7 +155,7 @@ const dayKey = (seconds, offsetSeconds) => new Date((seconds + offsetSeconds) * 
 // The key that appears most often in a Map of counts. On a tie, the one found first wins.
 const mostCommon = (counts) => [...counts].sort((a, b) => b[1] - a[1])[0][0]
 
-function summarizeDay(key, entries, isToday, current) {
+function summarizeDay(key, entries, isToday, current, units) {
   const temps = entries.map((entry) => entry.main.temp)
   if (isToday && Number.isFinite(current.main?.temp)) temps.push(current.main.temp) // the high can not be below right now
 
@@ -170,14 +180,14 @@ function summarizeDay(key, entries, isToday, current) {
     label: isToday ? 'Today' : WEEKDAY.format(new Date(`${key}T12:00:00Z`)),
     icon,
     text: mostCommon(group.texts),
-    high: Math.round(Math.max(...temps)),
-    low: Math.round(Math.min(...temps)),
+    high: Math.round(toTemp(Math.max(...temps), units)),
+    low: Math.round(toTemp(Math.min(...temps), units)),
     rainChance: Math.round(chance * 100), // chance of rain or snow, 0-100
   }
 }
 
 // Up to 5 days: [{ key: '2026-12-15', label: 'Tue', icon, text, high, low, rainChance }, ...]
-export function summarizeForecast({ forecast, current }, nowMs = Date.now()) {
+export function summarizeForecast({ forecast, current, units = 'metric' }, nowMs = Date.now()) {
   const offset = [forecast.city?.timezone, current.timezone].find(Number.isFinite) ?? 0
   const today = dayKey(nowMs / 1000, offset)
 
@@ -194,5 +204,5 @@ export function summarizeForecast({ forecast, current }, nowMs = Date.now()) {
   return [...days]
     .filter(([key, entries]) => key !== today || entries.length >= MIN_SLOTS_TODAY)
     .slice(0, 5)
-    .map(([key, entries]) => summarizeDay(key, entries, key === today, current))
+    .map(([key, entries]) => summarizeDay(key, entries, key === today, current, units))
 }

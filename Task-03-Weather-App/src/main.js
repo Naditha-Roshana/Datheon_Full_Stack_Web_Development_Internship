@@ -1,7 +1,8 @@
 import './style.css'
 import { WeatherError, searchWeather, suggestCities } from './api.js'
-import { renderCard, setSky } from './card.js'
-import { placeDetail, placeName } from './weather.js'
+import { renderCard, setSky, setUnits } from './card.js'
+import { loadPlace, loadUnits, savePlace, saveUnits } from './storage.js'
+import { UNITS, placeDetail, placeName } from './weather.js'
 
 // ---------- Page elements ----------
 const form = document.querySelector('#search-form')
@@ -93,6 +94,7 @@ function showResult(result) {
   const { name, summary } = renderCard(result)
   status.textContent = `Showing weather for ${name}. ${summary}.`
   showPanel('state-result')
+  savePlace(result.place) // so the next visit starts with this city
 }
 
 // ---------- City suggestions ----------
@@ -278,3 +280,26 @@ suggestionList.addEventListener('click', (event) => {
   const item = event.target.closest('[role="option"]')
   if (item) chooseSuggestion(suggestions[Number(item.dataset.index)])
 })
+
+// ---------- Units ----------
+const unitInputs = form.querySelectorAll('input[name="units"]')
+
+function applyUnits(units) {
+  for (const input of unitInputs) input.checked = input.value === units
+  setUnits(units)
+}
+
+form.addEventListener('change', (event) => {
+  if (event.target.name !== 'units') return
+  const units = event.target.value
+  applyUnits(units)
+  saveUnits(units)
+  status.textContent = `Units changed to ${UNITS[units].name}, wind in ${UNITS[units].wind}.`
+})
+
+// ---------- Start ----------
+applyUnits(loadUnits())
+
+// Bring back the city from the last visit. The place is already known, so no search by name is needed.
+const lastPlace = loadPlace()
+if (lastPlace) runSearch(lastPlace, placeName(lastPlace))
