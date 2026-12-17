@@ -3,11 +3,146 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Datheon Market: a demo online store built with vanilla JavaScript. Products come from FakeStoreAPI and checkout is simulated." />
+    <meta name="theme-color" content="#f4f0e8" />
     <title>Datheon Market</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
   </head>
+
   <body>
-    <h1>Task 04: API check</h1>
-    <pre id="out">Checking FakeStoreAPI…</pre>
+    <a class="skip" href="#catalog" data-page>Skip to products</a>
+
+    <!-- Honest label for visitors: this is a practice store -->
+    <p class="strip" data-page>
+      <span>Demo store</span>
+      <span>Products from FakeStoreAPI</span>
+      <span>Checkout is simulated</span>
+    </p>
+
+    <header class="site-header" data-page>
+      <div class="bar wrap">
+        <a class="brand" href="#top" aria-label="Datheon Market, back to top">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M3 3h22v22H3z M3 3l22 22" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="21" cy="7" r="2.5" fill="var(--accent)" />
+          </svg>
+          <span class="brand-name">Datheon <span>Market</span></span>
+        </a>
+
+        <button type="button" id="cart-button" class="cart-button" aria-expanded="false" aria-controls="cart-drawer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 8h14l-1 12H6L5 8z M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+          <span class="cart-label">Cart</span>
+          <span id="cart-count" class="cart-count">0</span>
+          <span class="sr-only">items in cart</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top" data-page>
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <p class="eyebrow">01 / Catalog</p>
+        <h1 id="hero-title" class="hero-title">Browse the <em>catalog.</em></h1>
+        <p class="hero-text">
+          Electronics, jewelry and clothing, loaded live from FakeStoreAPI. Add things to your cart, then run a
+          pretend checkout. No real orders, no payments.
+        </p>
+
+        <dl class="spec">
+          <div><dt>Source</dt><dd>FakeStoreAPI</dd></div>
+          <div><dt>Cart</dt><dd>Saved in this browser</dd></div>
+          <div><dt>Checkout</dt><dd>Simulated</dd></div>
+        </dl>
+      </section>
+
+      <section id="catalog" class="catalog wrap" aria-labelledby="catalog-title" tabindex="-1">
+        <h2 id="catalog-title" class="sr-only">Products</h2>
+
+        <div class="toolbar">
+          <div class="search">
+            <label for="search" class="sr-only">Search products</label>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <input id="search" type="search" placeholder="Search products" autocomplete="off" />
+          </div>
+
+          <div class="filters" role="group" aria-label="Filter by category">
+            <button type="button" class="chip" data-category="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-category="electronics" aria-pressed="false">Electronics</button>
+            <button type="button" class="chip" data-category="jewelery" aria-pressed="false">Jewelry</button>
+            <button type="button" class="chip" data-category="clothing" aria-pressed="false">Clothing</button>
+          </div>
+
+          <div class="sort">
+            <label for="sort">Sort</label>
+            <select id="sort">
+              <option value="default">Featured</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="result-count" class="result-count" role="status">Loading catalog…</p>
+
+        <!-- Stage 3 fills this list with real product cards -->
+        <ul id="product-grid" class="grid" aria-busy="true"></ul>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap" data-page>
+      <p>Task 04 / Datheon Full Stack Web Development Internship, Cohort 2026</p>
+      <p>Product data and images by <a href="https://fakestoreapi.com" rel="noopener">FakeStoreAPI</a></p>
+    </footer>
+
+    <!-- Cart drawer: slides in from the right -->
+    <div id="overlay" class="overlay"></div>
+
+    <div id="cart-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" inert>
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">Your order</p>
+          <h2 id="cart-title" class="drawer-title">Cart</h2>
+        </div>
+        <button type="button" id="cart-close" class="icon-button" aria-label="Close cart">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="cart-body" class="drawer-body">
+        <div class="empty">
+          <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 8h14l-1 12H6L5 8z M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+          </svg>
+          <p class="empty-title">Your cart is empty</p>
+          <p class="empty-text">Add something from the catalog and it will show up here.</p>
+          <button type="button" id="cart-continue" class="btn btn-ghost">Keep browsing</button>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <dl class="totals">
+          <div><dt>Subtotal</dt><dd>$0.00</dd></div>
+          <div><dt>Shipping</dt><dd>$0.00</dd></div>
+          <div><dt>Tax</dt><dd>$0.00</dd></div>
+          <div class="total"><dt>Total</dt><dd>$0.00</dd></div>
+        </dl>
+        <button type="button" class="btn btn-primary" disabled>Checkout</button>
+      </div>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
