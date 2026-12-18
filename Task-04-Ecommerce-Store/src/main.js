@@ -1,4 +1,4 @@
-import './style.css'
+
 import { StoreError, fetchProducts } from './api.js'
 import { renderProducts, showSkeletons } from './cards.js'
 import { buildProducts } from './products.js'
