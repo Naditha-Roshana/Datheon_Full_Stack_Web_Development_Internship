@@ -78,7 +78,7 @@
           <div class="filters" role="group" aria-label="Filter by category">
             <button type="button" class="chip" data-category="all" aria-pressed="true">All</button>
             <button type="button" class="chip" data-category="electronics" aria-pressed="false">Electronics</button>
-            <button type="button" class="chip" data-category="jewelery" aria-pressed="false">Jewelry</button>
+            <button type="button" class="chip" data-category="jewelry" aria-pressed="false">Jewelry</button>
             <button type="button" class="chip" data-category="clothing" aria-pressed="false">Clothing</button>
           </div>
 
@@ -95,7 +95,13 @@
 
         <p id="result-count" class="result-count" role="status">Loading catalog…</p>
 
-        <!-- Stage 3 fills this list with real product cards -->
+        <!-- Shown instead of the products when the catalog can not be loaded -->
+        <div id="catalog-error" class="notice" role="alert" hidden>
+          <h3 id="error-title" class="notice-title">Could not load the catalog</h3>
+          <p id="error-text" class="notice-text"></p>
+          <button type="button" id="retry" class="btn btn-ghost">Try again</button>
+        </div>
+
         <ul id="product-grid" class="grid" aria-busy="true"></ul>
       </section>
     </main>
