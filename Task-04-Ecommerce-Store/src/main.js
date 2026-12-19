@@ -1,5 +1,6 @@
 import { StoreError, fetchProducts } from './api.js'
 import { productCard, showSkeletons } from './cards.js'
+import * as cart from './cart.js'
 import { visibleProducts } from './filters.js'
 import { buildProducts } from './products.js'
 
@@ -20,6 +21,10 @@ const noResults = document.querySelector('#no-results')
 const noResultsText = document.querySelector('#no-results-text')
 const clearButton = document.querySelector('#clear-filters')
 
+const cartCount = document.querySelector('#cart-count')
+const cartCountLabel = document.querySelector('#cart-count-label')
+const cartStatus = document.querySelector('#cart-status')
+
 const drawer = document.querySelector('#cart-drawer')
 const overlay = document.querySelector('#overlay')
 const cartButton = document.querySelector('#cart-button')
@@ -30,8 +35,11 @@ const continueButton = document.querySelector('#cart-continue')
 // the keyboard and screen readers can not reach them, so focus stays inside the drawer.
 const pageParts = document.querySelectorAll('[data-page]')
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
 // ---------- Catalog ----------
 let products = [] // every product, cleaned and ready to show
+let productsById = new Map()
 let cards = new Map() // product id -> its card. Built once, then reused, so photos never reload.
 let loaded = false
 
@@ -70,6 +78,7 @@ async function loadCatalog() {
     products = buildProducts(await fetchProducts())
     if (products.length === 0) throw new StoreError('empty')
 
+    productsById = new Map(products.map((product) => [product.id, product]))
     cards = new Map(products.map((product, index) => [product.id, productCard(product, index)]))
     loaded = true
 
@@ -78,6 +87,7 @@ async function loadCatalog() {
     view.sort = sortSelect.value
 
     render() // shows the products, using whatever search and filters are already chosen
+    refreshCart() // prices in a saved cart may be out of date
   } catch (error) {
     showError(error)
   } finally {
@@ -151,7 +161,85 @@ clearButton.addEventListener('click', () => {
   searchInput.focus() // the button disappears, so the keyboard goes back to the search box
 })
 
+// ---------- Cart ----------
+// Screen readers hear this message. The text is cleared first so the same message can be heard twice.
+let announceTimer
+function announce(message) {
+  clearTimeout(announceTimer)
+  cartStatus.textContent = ''
+  announceTimer = setTimeout(() => {
+    cartStatus.textContent = message
+  }, 50)
+}
+
+// The number on the Cart button in the header
+let shownCount = -1
+
+function renderBadge() {
+  const { itemCount } = cart.calculateTotal()
+  cartCount.textContent = itemCount > 99 ? '99+' : String(itemCount)
+  cartCountLabel.textContent = itemCount === 1 ? 'item in cart' : 'items in cart'
+
+  // A small pop when something is added (skipped for people who prefer less motion)
+  if (shownCount !== -1 && itemCount > shownCount && !reducedMotion.matches) {
+    cartCount.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], {
+      duration: 300,
+      easing: 'ease-out',
+    })
+  }
+  shownCount = itemCount
+}
+
+cart.subscribe(renderBadge)
+renderBadge()
+
+// "Add to cart" turns into "Added ✓" for a moment
+const FLASH_MS = 1400
+const flashTimers = new WeakMap()
+
+function flash(button, text) {
+  clearTimeout(flashTimers.get(button))
+  button.textContent = text
+  button.classList.add('is-added')
+  flashTimers.set(
+    button,
+    setTimeout(() => {
+      button.textContent = 'Add to cart'
+      button.classList.remove('is-added')
+    }, FLASH_MS),
+  )
+}
+
+// One listener for every card. The button says which product it belongs to (data-add).
+grid.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-add]')
+  const product = button && productsById.get(Number(button.dataset.add))
+  if (!product) return
+
+  const { quantity, capped } = cart.addToCart(product)
+  if (capped) {
+    flash(button, 'Max in cart')
+    announce(`${product.title}: you can have at most ${cart.MAX_QUANTITY} of one product in the cart.`)
+  } else {
+    flash(button, 'Added ✓')
+    announce(`Added ${product.title} to your cart. ${quantity} in cart.`)
+  }
+})
+
+// After the catalog loads, bring a saved cart up to date and say so if something changed
+function refreshCart() {
+  const { removed, priceChanges } = cart.syncWithCatalog(products)
+  const notes = []
+  if (removed.length === 1) notes.push('1 item in your cart is no longer sold and was removed.')
+  if (removed.length > 1) notes.push(`${removed.length} items in your cart are no longer sold and were removed.`)
+  if (priceChanges > 0) notes.push('Some prices in your cart were updated.')
+  if (notes.length > 0) announce(notes.join(' '))
+}
+
 loadCatalog()
+
+// While practising, the cart can be tried from the browser console: cart.addToCart(...), cart.calculateTotal()
+if (import.meta.env.DEV) window.cart = cart
 
 // ---------- Cart drawer ----------
 function setDrawer(open) {

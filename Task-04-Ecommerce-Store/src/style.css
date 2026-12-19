@@ -707,6 +707,13 @@ a {
   letter-spacing: -0.02em;
 }
 
+/* "Added" confirmation on the button */
+.product .btn.is-added {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
 /* ---------- Error message ---------- */
 .notice {
   display: grid;

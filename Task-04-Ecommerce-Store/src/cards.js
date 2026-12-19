@@ -76,7 +76,7 @@ export function productCard(product, index = 0) {
   const button = el('button', 'btn btn-primary', 'Add to cart')
   button.type = 'button'
   button.dataset.add = product.id
-  button.setAttribute('aria-label', `Add ${product.title} to cart`)
+  button.setAttribute('aria-label', `Add to cart: ${product.title}`)
 
   const footer = el('div', 'card-foot')
   footer.append(el('p', 'price', formatMoney(product.priceCents)), button)

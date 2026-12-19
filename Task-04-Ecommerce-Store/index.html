@@ -42,7 +42,7 @@
           </svg>
           <span class="cart-label">Cart</span>
           <span id="cart-count" class="cart-count">0</span>
-          <span class="sr-only">items in cart</span>
+          <span id="cart-count-label" class="sr-only">items in cart</span>
         </button>
       </div>
     </header>
@@ -165,6 +165,9 @@
         <button type="button" class="btn btn-primary" disabled>Checkout</button>
       </div>
     </div>
+
+    <!-- Spoken by screen readers when something is added to the cart -->
+    <p id="cart-status" class="sr-only" role="status" aria-live="polite"></p>
 
     <script type="module" src="/src/main.js"></script>
   </body>
