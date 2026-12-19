@@ -730,6 +730,7 @@ a {
 .notice-text {
   max-width: 36rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Footer ---------- */

@@ -88,10 +88,6 @@ export function productCard(product, index = 0) {
   return item
 }
 
-export function renderProducts(grid, products) {
-  grid.replaceChildren(...products.map(productCard))
-}
-
 // Grey placeholder cards while the catalog loads
 export function showSkeletons(grid, count = 8) {
   const cards = Array.from({ length: count }, () => {

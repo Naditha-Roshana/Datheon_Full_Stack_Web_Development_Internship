@@ -1,6 +1,6 @@
-
 import { StoreError, fetchProducts } from './api.js'
-import { renderProducts, showSkeletons } from './cards.js'
+import { productCard, showSkeletons } from './cards.js'
+import { visibleProducts } from './filters.js'
 import { buildProducts } from './products.js'
 
 // ---------- Page elements ----------
@@ -11,6 +11,14 @@ const errorPanel = document.querySelector('#catalog-error')
 const errorTitle = document.querySelector('#error-title')
 const errorText = document.querySelector('#error-text')
 const retryButton = document.querySelector('#retry')
+
+const searchInput = document.querySelector('#search')
+const filterBar = document.querySelector('.filters')
+const chips = document.querySelectorAll('.chip')
+const sortSelect = document.querySelector('#sort')
+const noResults = document.querySelector('#no-results')
+const noResultsText = document.querySelector('#no-results-text')
+const clearButton = document.querySelector('#clear-filters')
 
 const drawer = document.querySelector('#cart-drawer')
 const overlay = document.querySelector('#overlay')
@@ -24,6 +32,8 @@ const pageParts = document.querySelectorAll('[data-page]')
 
 // ---------- Catalog ----------
 let products = [] // every product, cleaned and ready to show
+let cards = new Map() // product id -> its card. Built once, then reused, so photos never reload.
+let loaded = false
 
 const ERRORS = {
   network: ['No connection', 'The store could not be reached. Check your internet connection and try again.'],
@@ -42,12 +52,15 @@ function showError(error) {
 
   grid.replaceChildren()
   grid.hidden = true
+  noResults.hidden = true
   resultCount.textContent = ''
   errorPanel.hidden = false
 }
 
 async function loadCatalog() {
+  loaded = false
   errorPanel.hidden = true
+  noResults.hidden = true
   grid.hidden = false
   grid.setAttribute('aria-busy', 'true')
   resultCount.textContent = 'Loading catalog…'
@@ -57,8 +70,14 @@ async function loadCatalog() {
     products = buildProducts(await fetchProducts())
     if (products.length === 0) throw new StoreError('empty')
 
-    renderProducts(grid, products)
-    resultCount.textContent = `${products.length} product${products.length === 1 ? '' : 's'}`
+    cards = new Map(products.map((product, index) => [product.id, productCard(product, index)]))
+    loaded = true
+
+    // Some browsers refill the search box and the sort menu after a reload, so read them again now
+    view.query = searchInput.value
+    view.sort = sortSelect.value
+
+    render() // shows the products, using whatever search and filters are already chosen
   } catch (error) {
     showError(error)
   } finally {
@@ -69,6 +88,67 @@ async function loadCatalog() {
 retryButton.addEventListener('click', () => {
   catalog.focus({ preventScroll: true }) // the button is about to disappear, so keep the keyboard place
   loadCatalog()
+})
+
+// ---------- Search, categories and sorting ----------
+const CATEGORY_NAMES = { all: 'All', electronics: 'Electronics', jewelry: 'Jewelry', clothing: 'Clothing' }
+
+// What the visitor has chosen. It starts from the page itself, because some browsers
+// remember what was typed in the box when the page is reloaded.
+const view = { category: 'all', query: searchInput.value, sort: sortSelect.value }
+
+function noResultsMessage() {
+  const typed = view.query.trim()
+  const place = view.category === 'all' ? '' : ` in ${CATEGORY_NAMES[view.category]}`
+  if (typed) return `Nothing found for “${typed}”${place}. Check the spelling or try a shorter word.`
+  return `There are no products${place} right now.`
+}
+
+function render() {
+  const shown = visibleProducts(products, view)
+
+  // The same card elements are moved around, not rebuilt
+  grid.replaceChildren(...shown.map((product) => cards.get(product.id)))
+  grid.hidden = shown.length === 0
+  noResults.hidden = shown.length > 0
+  if (shown.length === 0) noResultsText.textContent = noResultsMessage()
+
+  const total = products.length
+  if (shown.length === total) resultCount.textContent = `${total} product${total === 1 ? '' : 's'}`
+  else resultCount.textContent = `${shown.length} of ${total} products`
+}
+
+// Called after every change. While the catalog is still loading, the choice is only remembered.
+function update() {
+  if (loaded) render()
+}
+
+function setCategory(category) {
+  view.category = category
+  for (const chip of chips) chip.setAttribute('aria-pressed', String(chip.dataset.category === category))
+  update()
+}
+
+filterBar.addEventListener('click', (event) => {
+  const chip = event.target.closest('.chip')
+  if (chip) setCategory(chip.dataset.category)
+})
+
+searchInput.addEventListener('input', () => {
+  view.query = searchInput.value
+  update()
+})
+
+sortSelect.addEventListener('change', () => {
+  view.sort = sortSelect.value
+  update()
+})
+
+clearButton.addEventListener('click', () => {
+  searchInput.value = ''
+  view.query = ''
+  setCategory('all')
+  searchInput.focus() // the button disappears, so the keyboard goes back to the search box
 })
 
 loadCatalog()

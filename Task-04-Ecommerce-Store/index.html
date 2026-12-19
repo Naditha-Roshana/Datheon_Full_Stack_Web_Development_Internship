@@ -103,6 +103,13 @@
           <button type="button" id="retry" class="btn btn-ghost">Try again</button>
         </div>
 
+        <!-- Shown when the search or category has no matching products -->
+        <div id="no-results" class="notice" hidden>
+          <h3 class="notice-title">No products match</h3>
+          <p id="no-results-text" class="notice-text"></p>
+          <button type="button" id="clear-filters" class="btn btn-ghost">Clear search and category</button>
+        </div>
+
         <ul id="product-grid" class="grid" aria-busy="true">
           <li class="card skeleton" aria-hidden="true"><div class="card-media"></div><div class="line"></div><div class="line short"></div></li>
           <li class="card skeleton" aria-hidden="true"><div class="card-media"></div><div class="line"></div><div class="line short"></div></li>
