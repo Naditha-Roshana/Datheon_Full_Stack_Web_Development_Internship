@@ -2,6 +2,7 @@ import { StoreError, fetchProducts } from './api.js'
 import { productCard, showSkeletons } from './cards.js'
 import * as cart from './cart.js'
 import { initCartView } from './cart-view.js'
+import { initCheckout } from './checkout.js'
 import { visibleProducts } from './filters.js'
 import { buildProducts } from './products.js'
 
@@ -32,6 +33,7 @@ const overlay = document.querySelector('#overlay')
 const cartButton = document.querySelector('#cart-button')
 const closeButton = document.querySelector('#cart-close')
 const continueButton = document.querySelector('#cart-continue')
+const checkoutButton = document.querySelector('#checkout-button')
 
 // Everything behind the drawer. While the drawer is open these are "inert":
 // the keyboard and screen readers can not reach them, so focus stays inside the drawer.
@@ -250,7 +252,8 @@ loadCatalog()
 if (import.meta.env.DEV) window.cart = cart
 
 // ---------- Cart drawer ----------
-function setDrawer(open) {
+// moveFocus: false is used when the drawer closes only to make room for the checkout window
+function setDrawer(open, { moveFocus = true } = {}) {
   drawer.classList.toggle('is-open', open)
   overlay.classList.toggle('is-open', open)
   document.body.classList.toggle('drawer-open', open)
@@ -260,9 +263,35 @@ function setDrawer(open) {
   for (const part of pageParts) part.inert = open
 
   // Move the keyboard into the drawer, and bring it back to the Cart button afterwards.
-  if (open) closeButton.focus()
-  else cartButton.focus()
+  if (moveFocus) {
+    if (open) closeButton.focus()
+    else cartButton.focus()
+  }
 }
+
+cartButton.addEventListener('click', () => setDrawer(true))
+closeButton.addEventListener('click', () => setDrawer(false))
+continueButton.addEventListener('click', () => setDrawer(false))
+overlay.addEventListener('click', () => setDrawer(false))
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && drawer.classList.contains('is-open')) setDrawer(false)
+})
+
+// ---------- Checkout ----------
+const checkout = initCheckout({
+  onBackToCart: () => setDrawer(true), // "Back to cart" / Esc: the drawer opens again
+  onFinished: () => {
+    setDrawer(false, { moveFocus: false })
+    catalog.focus({ preventScroll: true }) // the order is done, so the keyboard goes back to the catalog
+  },
+})
+
+checkoutButton.addEventListener('click', () => {
+  if (cart.getItems().length === 0) return
+  setDrawer(false, { moveFocus: false })
+  checkout.open()
+})
 
 cartButton.addEventListener('click', () => setDrawer(true))
 closeButton.addEventListener('click', () => setDrawer(false))

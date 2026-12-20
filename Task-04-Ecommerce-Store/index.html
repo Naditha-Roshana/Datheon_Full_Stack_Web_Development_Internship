@@ -172,11 +172,87 @@
           <div><dt id="t-tax-label">Tax</dt><dd id="t-tax">$0.00</dd></div>
           <div class="total"><dt>Total</dt><dd id="t-total">$0.00</dd></div>
         </dl>
-        <button type="button" id="checkout-button" class="btn btn-primary" disabled>Checkout</button>
+        <button type="button" id="checkout-button" class="btn btn-primary">Checkout</button>
       </div>
 
       <p id="drawer-status" class="sr-only" role="status" aria-live="polite"></p>
     </div>
+
+        <!-- Pretend checkout: a native dialog, so the page behind it can not be reached while it is open -->
+    <dialog id="checkout" class="modal" aria-labelledby="co-title">
+      <div class="modal-head">
+        <div>
+          <p id="co-eyebrow" class="eyebrow">Demo checkout</p>
+          <h2 id="co-title" class="drawer-title" tabindex="-1">Checkout</h2>
+        </div>
+        <button type="button" id="co-close" class="icon-button" aria-label="Back to cart">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="co-form-view">
+          <p class="demo-note">This is a pretend checkout. Nothing you type here is sent or saved, and no payment is taken.</p>
+
+          <form id="co-form" novalidate>
+            <fieldset id="co-fields" class="fields">
+              <legend class="sr-only">Delivery details</legend>
+
+              <div class="field">
+                <label for="co-name">Full name</label>
+                <input id="co-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="co-name-error" />
+                <p id="co-name-error" class="field-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="co-email">Email</label>
+                <input id="co-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required aria-describedby="co-email-error" />
+                <p id="co-email-error" class="field-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="co-address">Street address</label>
+                <input id="co-address" name="address" type="text" autocomplete="street-address" maxlength="120" required aria-describedby="co-address-error" />
+                <p id="co-address-error" class="field-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="co-city">City</label>
+                <input id="co-city" name="city" type="text" autocomplete="address-level2" maxlength="80" required aria-describedby="co-city-error" />
+                <p id="co-city-error" class="field-error" hidden></p>
+              </div>
+            </fieldset>
+
+            <section class="summary" aria-labelledby="co-summary-title">
+              <h3 id="co-summary-title" class="summary-title">Order summary</h3>
+              <div id="co-summary"></div>
+              <p id="co-empty" class="summary-empty" hidden>Your cart is empty. Go back and add something first.</p>
+            </section>
+
+            <button type="submit" id="co-submit" class="btn btn-primary"><span id="co-submit-label">Place demo order</span></button>
+            <button type="button" id="co-back" class="btn btn-ghost btn-block">Back to cart</button>
+          </form>
+        </div>
+
+        <div id="co-done-view" hidden>
+          <p class="done-lead">Thank you! This was a demo, so nothing was bought, charged or shipped.</p>
+          <p class="order-label">Demo order number</p>
+          <p id="co-order-number" class="order-number"></p>
+          <p class="done-note">In a real store, a receipt would be emailed to <strong id="co-done-email"></strong>. Here, nothing is sent.</p>
+
+          <section class="summary" aria-labelledby="co-done-summary-title">
+            <h3 id="co-done-summary-title" class="summary-title">What was in the order</h3>
+            <div id="co-done-summary"></div>
+          </section>
+
+          <button type="button" id="co-done" class="btn btn-primary">Continue shopping</button>
+        </div>
+      </div>
+
+      <p id="co-status" class="sr-only" role="status" aria-live="polite"></p>
+    </dialog>
 
     <!-- Spoken by screen readers when something is added to the cart -->
     <p id="cart-status" class="sr-only" role="status" aria-live="polite"></p>
