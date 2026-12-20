@@ -34,6 +34,7 @@ const cartButton = document.querySelector('#cart-button')
 const closeButton = document.querySelector('#cart-close')
 const continueButton = document.querySelector('#cart-continue')
 const checkoutButton = document.querySelector('#checkout-button')
+const cartNotice = document.querySelector('#cart-notice')
 
 // Everything behind the drawer. While the drawer is open these are "inert":
 // the keyboard and screen readers can not reach them, so focus stays inside the drawer.
@@ -243,7 +244,12 @@ function refreshCart() {
   if (removed.length === 1) notes.push('1 item in your cart is no longer sold and was removed.')
   if (removed.length > 1) notes.push(`${removed.length} items in your cart are no longer sold and were removed.`)
   if (priceChanges > 0) notes.push('Some prices in your cart were updated.')
-  if (notes.length > 0) announce(notes.join(' '))
+    if (notes.length > 0) {
+    announce(notes.join(' '))
+    // Also written inside the cart, so sighted visitors see it too. It goes away once the cart has been looked at.
+    cartNotice.textContent = notes.join(' ')
+    cartNotice.hidden = false
+  }
 }
 
 loadCatalog()
@@ -253,6 +259,7 @@ if (import.meta.env.DEV) window.cart = cart
 
 // ---------- Cart drawer ----------
 // moveFocus: false is used when the drawer closes only to make room for the checkout window
+if (!open) cartNotice.hidden = true // it has been seen
 function setDrawer(open, { moveFocus = true } = {}) {
   drawer.classList.toggle('is-open', open)
   overlay.classList.toggle('is-open', open)

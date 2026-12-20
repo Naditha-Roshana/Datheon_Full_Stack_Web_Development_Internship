@@ -1099,6 +1099,15 @@ a {
   }
 }
 
+/* A note inside the cart, e.g. "Some prices in your cart were updated." */
+.cart-notice {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.875rem;
+  background: var(--paper-deep);
+  border-left: 3px solid var(--accent);
+}
+
 /* ---------- Checkout window ---------- */
 .btn-block {
   width: 100%;
