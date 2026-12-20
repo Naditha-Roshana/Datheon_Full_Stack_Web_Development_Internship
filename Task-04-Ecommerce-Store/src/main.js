@@ -1,6 +1,7 @@
 import { StoreError, fetchProducts } from './api.js'
 import { productCard, showSkeletons } from './cards.js'
 import * as cart from './cart.js'
+import { initCartView } from './cart-view.js'
 import { visibleProducts } from './filters.js'
 import { buildProducts } from './products.js'
 
@@ -24,6 +25,7 @@ const clearButton = document.querySelector('#clear-filters')
 const cartCount = document.querySelector('#cart-count')
 const cartCountLabel = document.querySelector('#cart-count-label')
 const cartStatus = document.querySelector('#cart-status')
+const drawerStatus = document.querySelector('#drawer-status')
 
 const drawer = document.querySelector('#cart-drawer')
 const overlay = document.querySelector('#overlay')
@@ -163,14 +165,20 @@ clearButton.addEventListener('click', () => {
 
 // ---------- Cart ----------
 // Screen readers hear this message. The text is cleared first so the same message can be heard twice.
+// While the drawer is open the rest of the page is inert, so the message is written inside the drawer.
 let announceTimer
 function announce(message) {
+  const region = drawer.classList.contains('is-open') ? drawerStatus : cartStatus
   clearTimeout(announceTimer)
   cartStatus.textContent = ''
+  drawerStatus.textContent = ''
   announceTimer = setTimeout(() => {
-    cartStatus.textContent = message
+    region.textContent = message
   }, 50)
 }
+
+// Draws the lines and totals inside the drawer
+initCartView({ announce })
 
 // The number on the Cart button in the header
 let shownCount = -1
