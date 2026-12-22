@@ -1,3 +1,4 @@
+import { withLoading } from './loading.js'
 // Talking to FakeStoreAPI. Every failure becomes a StoreError with a "kind",
 // so the page can show a clear message instead of a blank screen.
 
@@ -16,7 +17,12 @@ export class StoreError extends Error {
 const isTimeout = (error) => error?.name === 'TimeoutError'
 
 // Returns the raw list from the API. It is checked and cleaned later, in products.js.
-export async function fetchProducts() {
+// The loading indicator shows for the whole wait: sending the request and reading the answer.
+export function fetchProducts() {
+  return withLoading(requestProducts, 'Loading products…')
+}
+
+async function requestProducts() {
   let response
   try {
     response = await fetch(PRODUCTS_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) })

@@ -21,6 +21,12 @@
   </head>
 
   <body>
+    <!-- Shown while the page waits for the API (see src/loading.js). Purely visual: the result count line and aria-busy tell screen readers. -->
+    <div id="loader" class="loader" aria-hidden="true" hidden>
+      <div class="loader-bar"></div>
+      <p class="loader-pill"><span class="loader-spinner"></span><span id="loader-text">Loading…</span></p>
+    </div>
+
     <a class="skip" href="#catalog" data-page>Skip to products</a>
 
     <!-- Honest label for visitors: this is a practice store -->
