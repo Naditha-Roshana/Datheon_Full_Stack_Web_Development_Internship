@@ -48,6 +48,7 @@ function media(product, index) {
     const image = new Image()
     image.alt = '' // the title right below already names the product
     image.decoding = 'async'
+    image.referrerPolicy = 'no-referrer' // the image host does not need to know which page asked
     image.loading = index < 4 ? 'eager' : 'lazy' // the first row is visible straight away
     image.addEventListener('error', fallback, { once: true })
     image.src = product.image

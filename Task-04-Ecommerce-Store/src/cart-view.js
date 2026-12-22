@@ -1,5 +1,6 @@
 import * as cart from './cart.js'
 import { formatMoney } from './money.js'
+import { safeImageUrl } from './security.js'
 
 const ICON_TRASH =
   '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -77,13 +78,15 @@ export function initCartView({ announce }) {
 
     // The photo is only added once, and dropped if it fails to load
     const media = q('.line-media')
-    if (item.image && !media.firstChild) {
+    const imageUrl = safeImageUrl(item.image)
+    if (imageUrl && !media.firstChild) {
       const img = document.createElement('img')
       img.alt = ''
       img.loading = 'lazy'
       img.decoding = 'async'
+      img.referrerPolicy = 'no-referrer'
       img.addEventListener('error', () => img.remove())
-      img.src = item.image
+      img.src = imageUrl
       media.append(img)
     }
   }

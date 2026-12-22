@@ -5,6 +5,7 @@ import * as cart from './cart.js'
 import { formatMoney } from './money.js'
 
 const PROCESSING_MS = 1200
+const COOLDOWN_MS = 3000 // the shortest time allowed between two order attempts
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // name of the field -> [the message to show, a test that says the value is fine]
@@ -75,6 +76,8 @@ export function initCheckout({ onBackToCart, onFinished }) {
   const submit = document.querySelector('#co-submit')
   const submitLabel = document.querySelector('#co-submit-label')
   const backButton = document.querySelector('#co-back')
+  const alertBox = document.querySelector('#co-alert')
+  const trap = form.elements.company_url // the hidden field that only automatic form-fillers touch
 
   const doneView = document.querySelector('#co-done-view')
   const orderNumber = document.querySelector('#co-order-number')
@@ -87,6 +90,7 @@ export function initCheckout({ onBackToCart, onFinished }) {
 
   let processing = null // the timer while the order is being "placed"
   let finished = false // true once the confirmation is on screen
+  let lastAttemptAt = -Infinity // when the last order attempt started
 
   // ---------- Messages ----------
   // Screen readers hear this. It lives inside the dialog, because the page behind a modal dialog is not read.
@@ -95,6 +99,18 @@ export function initCheckout({ onBackToCart, onFinished }) {
     setTimeout(() => {
       status.textContent = message
     }, 50)
+  }
+
+  // A message everybody can see (and screen readers hear too)
+  function showAlert(message) {
+    alertBox.textContent = message
+    alertBox.hidden = false
+    say(message)
+  }
+
+  function hideAlert() {
+    alertBox.hidden = true
+    alertBox.textContent = ''
   }
 
   // ---------- Order summary inside the form ----------
@@ -160,6 +176,7 @@ export function initCheckout({ onBackToCart, onFinished }) {
     title.textContent = 'Checkout'
     document.querySelector('#co-eyebrow').textContent = 'Demo checkout'
     status.textContent = ''
+    hideAlert()
     renderForm()
 
     document.body.classList.add('modal-open')
@@ -215,8 +232,16 @@ export function initCheckout({ onBackToCart, onFinished }) {
     event.preventDefault()
     if (processing || finished) return
 
+    hideAlert()
+
+    // Real people never see the hidden field. If it has something in it, a program filled the form in.
+    if (trap.value !== '') {
+      showAlert('We could not place this order. Please reload the page and try again.')
+      return
+    }
+
     if (cart.getItems().length === 0) {
-      say('Your cart is empty. Close this window and add something first.')
+      showAlert('Your cart is empty. Close this window and add something first.')
       return
     }
 
@@ -226,6 +251,15 @@ export function initCheckout({ onBackToCart, onFinished }) {
       say(bad.length === 1 ? 'There is 1 problem to fix.' : `There are ${bad.length} problems to fix.`)
       return
     }
+
+    // Orders can not be placed in quick succession
+    const waitMs = COOLDOWN_MS - (Date.now() - lastAttemptAt)
+    if (waitMs > 0) {
+      const seconds = Math.ceil(waitMs / 1000)
+      showAlert(`Please wait ${seconds} second${seconds === 1 ? '' : 's'} before trying again.`)
+      return
+    }
+    lastAttemptAt = Date.now()
 
     // What the visitor is paying for right now
     const itemsAtSubmit = cart.getItems()

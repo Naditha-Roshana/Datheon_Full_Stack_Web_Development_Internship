@@ -1,5 +1,6 @@
 // The shopping cart: what is in it, what it costs, and remembering it between visits.
 // The cart lives here and nowhere else. The page just asks it questions and listens for changes.
+import { safeImageUrl } from './security.js'
 
 const STORAGE_KEY = 'datheon-market:cart'
 
@@ -39,7 +40,7 @@ function cleanLine(entry) {
     id,
     title: title.slice(0, 200),
     priceCents,
-    image: typeof image === 'string' && image.startsWith('https://') ? image : '',
+    image: safeImageUrl(image),
     quantity: Math.min(quantity, MAX_QUANTITY),
   }
 }

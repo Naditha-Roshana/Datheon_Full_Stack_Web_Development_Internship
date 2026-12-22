@@ -2,6 +2,7 @@
 // Nothing here touches the page, so it is easy to test on its own.
 
 import { toCents } from './money.js'
+import { safeImageUrl } from './security.js'
 
 // FakeStoreAPI spells it "jewelery". Our filter button and label say "Jewelry".
 // "group" is what the category buttons filter by (men's and women's clothing share one button).
@@ -49,7 +50,8 @@ function normalize(raw) {
     categoryLabel: known?.label ?? (category.charAt(0).toUpperCase() + category.slice(1) || 'Other'),
     priceCents: toCents(raw.price),
     // Only secure image links are used
-    image: typeof raw.image === 'string' && raw.image.startsWith('https://') ? raw.image : '',
+    // Only https images from FakeStoreAPI itself are used
+    image: safeImageUrl(raw.image),
     rate: Number.isFinite(rawRate) ? clamp(rawRate, 0, 5) : 0,
     count: Number.isFinite(rawCount) && rawCount > 0 ? Math.round(rawCount) : 0,
     badges: [],

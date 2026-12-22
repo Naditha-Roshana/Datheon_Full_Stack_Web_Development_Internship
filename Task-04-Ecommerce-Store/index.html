@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Datheon Market: a demo online store built with vanilla JavaScript. Products come from FakeStoreAPI and checkout is simulated." />
     <meta name="theme-color" content="#f4f0e8" />
+    <!-- Do not tell other sites (fonts, images, API) which page the visitor was on -->
+    <meta name="referrer" content="no-referrer" />
     <title>Datheon Market</title>
 
     <link
@@ -232,12 +234,19 @@
               </div>
             </fieldset>
 
+            <!-- Trap for automatic form-fillers: people never see it, so it stays empty. -->
+            <div class="hp" aria-hidden="true">
+              <label for="co-company-url">Leave this field empty</label>
+              <input id="co-company-url" name="company_url" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
             <section class="summary" aria-labelledby="co-summary-title">
               <h3 id="co-summary-title" class="summary-title">Order summary</h3>
               <div id="co-summary"></div>
               <p id="co-empty" class="summary-empty" hidden>Your cart is empty. Go back and add something first.</p>
             </section>
 
+            <p id="co-alert" class="form-alert" hidden></p>
             <button type="submit" id="co-submit" class="btn btn-primary"><span id="co-submit-label">Place demo order</span></button>
             <button type="button" id="co-back" class="btn btn-ghost btn-block">Back to cart</button>
           </form>
